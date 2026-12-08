@@ -13,7 +13,7 @@ should be confirmed with calipers or the fit coupon.
 """
 
 from dataclasses import dataclass, replace
-from math import radians, tan
+from math import ceil, radians, tan
 
 
 @dataclass(frozen=True)
@@ -24,7 +24,7 @@ class TangentParams:
     orig_face_thickness: float = 2.0  # TO VERIFY: original face plate, sets neutral front
 
     # --- Front cap (wall-parallel, covers the whole frame) ---
-    cap_thickness: float = 2.6
+    cap_thickness: float = 3.0  # front skin + plate cavity + back floor
     cap_gap: float = 0.8  # air gap between cap back and frame rim
     rim_offset: float = 0.0  # TO VERIFY: rim front minus original tangent front (neutral)
     cap_edge_radius: float = 1.0
@@ -56,13 +56,19 @@ class TangentParams:
     on_side: str = "bottom"  # edge pressed in when the light is ON
     pivot_depth: float = 8.0  # TO VERIFY: pivot axis distance behind the back face
 
-    # --- BILRESA magnet plate pocket (stadium, vertical) ---
+    # --- BILRESA magnet plate, sealed inside the cap (stadium, vertical) ---
+    # Printed face-down: a few solid layers form the front skin, the print is
+    # paused when the cavity is open, the plate is dropped in, and the next
+    # layers bridge over it.
     plate_l: float = 48.0
     plate_w: float = 19.0
     plate_t: float = 1.0
-    pocket_clearance: float = 0.2
+    pocket_clearance: float = 0.4  # added to length and width, so the plate drops in
+    pocket_z_clearance: float = 0.1  # headroom so the nozzle clears the plate
     pocket_offset_y: float = 0.0
-    min_floor: float = 1.2
+    layer_h: float = 0.2  # slicer layer height; the cavity is snapped to it
+    skin_layers: int = 3  # plastic between the plate and the remote
+    min_floor: float = 1.2  # behind the cavity
 
     # --- Fit coupon ---
     coupon_thickness: float = 1.6
@@ -112,12 +118,23 @@ class TangentParams:
         return self.orig_face_thickness + self.rim_offset + self.cap_gap
 
     @property
+    def skin(self) -> float:
+        """Plastic in front of the plate, a whole number of layers."""
+        return self.skin_layers * self.layer_h
+
+    @property
     def pocket_depth(self) -> float:
-        return self.plate_t  # plate sits flush with the front
+        """Cavity height, rounded up to whole layers so its ceiling is a layer boundary."""
+        return ceil((self.plate_t + self.pocket_z_clearance) / self.layer_h - 1e-9) * self.layer_h
+
+    @property
+    def pause_z(self) -> float:
+        """Print height (face-down) of the cavity's ceiling: pause before the layer above it."""
+        return self.skin + self.pocket_depth
 
     @property
     def pocket_floor(self) -> float:
-        return self.cap_thickness - self.pocket_depth
+        return self.cap_thickness - self.skin - self.pocket_depth
 
     def with_overrides(self, **kw) -> "TangentParams":
         return replace(self, **kw)
