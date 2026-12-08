@@ -85,8 +85,9 @@ def shroud(p: TangentParams) -> Part:
 
 
 def magnet_pocket(p: TangentParams) -> Part:
-    front = Plane.XY.offset(p.cap_back_z + p.cap_thickness)
-    outline = front * Pos(0, p.pocket_offset_y) * SlotOverall(
+    """Closed cavity for the plate, `skin` behind the front face (sealed by a print pause)."""
+    ceiling = Plane.XY.offset(p.cap_back_z + p.cap_thickness - p.skin)
+    outline = ceiling * Pos(0, p.pocket_offset_y) * SlotOverall(
         p.plate_l + p.pocket_clearance, p.plate_w + p.pocket_clearance, rotation=90
     )
     return extrude(outline, amount=-p.pocket_depth)

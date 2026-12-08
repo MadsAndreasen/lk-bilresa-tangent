@@ -21,6 +21,14 @@ uv run python scripts/show.py                   # view in VS Code "OCP CAD Viewe
 
 ## Printing
 
-PETG, face-down, no supports. Print `coupon.stl` first: it has only the snap pegs and stop pins, so you can check the fit in about 10 minutes. Then print `tangent.stl` and glue the 48 × 19 × 1 mm BILRESA plate into the front pocket.
+PETG, face-down, no supports. Print `coupon.stl` first: it has only the snap pegs and stop pins, so you can check the fit in about 10 minutes.
+
+The 48 × 19 × 1 mm BILRESA plate is printed into the tangent, sealed behind a 0.6 mm front skin, so it cannot come loose the way tape does. `export.py` prints where to pause, for the default parameters:
+
+1. Slice `tangent.stl` at 0.2 mm layers, including the first layer (`layer_h` must match the slicer).
+2. Add a pause (PrusaSlicer/Orca: right-click the layer slider → *Add pause*) before the layer at **Z = 2.00 mm** (layer 10). The stadium cavity is then open up to Z = 1.80 mm.
+3. At the pause, drop the plate in (pressed flat, with the remote's side facing the bed), and resume. The next layers bridge over it.
+
+Changing `layer_h`, `skin_layers`, `plate_t` or `pocket_z_clearance` moves the pause height, so re-read the export output.
 
 ⚠️ Work on mains switches at your own risk. The tangent only clips onto the front of the switch, so nothing has to be rewired.

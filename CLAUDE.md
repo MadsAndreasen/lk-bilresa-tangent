@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 A 3D-printed (PETG, FDM) replacement tangent for a 1-module LK switch (the original is stamped "LK NES", Fuga's predecessor). It:
 1. snaps onto the switch's rocker carrier with 4 split bosses, like the original;
 2. locks the rocker in ON, using a lengthened OFF-side end-stop pin, so the smart lamp always has power;
-3. has a flush stadium pocket on a wall-parallel front cap for the IKEA BILRESA scroll-wheel's 48×19×1 mm magnet plate.
+3. seals the IKEA BILRESA scroll-wheel's 48×19×1 mm magnet plate inside its wall-parallel front cap: a closed stadium cavity `skin` behind the front, filled during a print pause at `pause_z`.
 
 Reference photos with a ruler are in `pics/`. Dimensions taken from them are marked `# TO VERIFY` in `params.py`.
 
@@ -30,6 +30,7 @@ uv run python scripts/show.py out/tangent.step    # view any STEP/STL file
 - **Two coordinate frames** (this is the key idea):
   - **Carrier frame**: rocker neutral, origin at the back face. The bosses, stops and neck are built here.
   - **Wall frame**: the carrier frame rotated by `tilt(p)` into ON about the pivot axis. `carrier_part()` tilts the rocker features and clips them at `cap_back_z`. `cap()`, `shroud()` (the perimeter wall that hides the switch frame) and `magnet_pocket()` are built directly in the wall frame, so the BILRESA face is parallel to the wall.
+- Sealed plate: `skin` and `pocket_depth` are whole multiples of `layer_h`, so the cavity's ceiling (`pause_z`, measured from the bed in print orientation) is a layer boundary. `export.py` prints the pause height. Keep the slicer's layer height equal to `layer_h`.
 - Lock condition: `off_stop_len = stop_len + stop_pitch·tan(on_tilt)`, which makes both pin tips touch the base plate in ON. `test_both_stops_touch_base_in_on` guards this.
 - STEP is exported in the installed orientation. STLs go through `print_orientation()`, which flips them face-down on the bed so no supports are needed.
 - `fit_coupon()` is a small plate with only the bosses and stops. Print it first to validate the interface before printing the full tangent.
